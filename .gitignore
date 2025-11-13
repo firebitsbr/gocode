@@ -1,0 +1,43 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+gocode
+dist/
+build/
+
+# Test binary
+*.test
+*.out
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Dependency directories
+vendor/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local config
+.gocode/
+.env
+*.local
+
+# Logs
+logs/
+*.log
+
+# Build artifacts
+bin/
+tmp/

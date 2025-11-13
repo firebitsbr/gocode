@@ -1,0 +1,156 @@
+# Configuration file for GoCode
+# This file should be placed in .gocode/config.yaml in your project root
+# or in ~/.config/gocode/config.yaml for global configuration
+
+# Provider configurations
+providers:
+  anthropic:
+    api_key: ${ANTHROPIC_API_KEY}  # Can use environment variables
+    default_model: claude-3-5-sonnet-20241022
+    enabled: true
+  
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    default_model: gpt-4o
+    enabled: true
+  
+  gemini:
+    api_key: ${GEMINI_API_KEY}
+    default_model: gemini-1.5-pro
+    enabled: true
+  
+  mistral:
+    api_key: ${MISTRAL_API_KEY}
+    default_model: mistral-large-latest
+    enabled: true
+  
+  cohere:
+    api_key: ${COHERE_API_KEY}
+    default_model: command-r-plus
+    enabled: true
+  
+  perplexity:
+    api_key: ${PERPLEXITY_API_KEY}
+    default_model: llama-3.1-sonar-large-128k-online
+    enabled: true
+  
+  deepseek:
+    api_key: ${DEEPSEEK_API_KEY}
+    default_model: deepseek-chat
+    enabled: true
+  
+  xai:
+    api_key: ${XAI_API_KEY}
+    default_model: grok-beta
+    enabled: true
+
+# Agent configurations
+agents:
+  build:
+    description: "Full development agent with all tools enabled"
+    mode: primary  # primary, subagent, or all
+    tools:
+      bash: true
+      read: true
+      write: true
+      edit: true
+      glob: true
+      grep: true
+      list: true
+  
+  plan:
+    description: "Planning agent without file modifications"
+    mode: primary
+    tools:
+      bash: true
+      read: true
+      write: false  # Disable write
+      edit: false   # Disable edit
+    permissions:
+      edit: deny
+      bash:
+        "git *": allow
+        "ls *": allow
+        "cat *": allow
+        "*": ask
+  
+  review:
+    description: "Code review agent"
+    mode: all
+    tools:
+      bash: false
+      read: true
+      write: false
+    permissions:
+      edit: deny
+
+# Global permissions
+permissions:
+  edit: ask  # ask, allow, or deny
+  webfetch: allow
+  doom_loop: ask
+  external_directory: ask
+  
+  # Bash command patterns
+  bash:
+    # Allow read-only commands
+    "git log*": allow
+    "git diff*": allow
+    "git status": allow
+    "git branch": allow
+    "ls *": allow
+    "cat *": allow
+    "grep *": allow
+    "find *": allow
+    
+    # Ask for potentially dangerous commands
+    "rm *": ask
+    "mv *": ask
+    "git push*": ask
+    "git commit*": ask
+    
+    # Deny dangerous commands
+    "rm -rf /": deny
+    "sudo *": deny
+    
+    # Default for everything else
+    "*": ask
+
+# Global tool settings
+tools:
+  bash: true
+  read: true
+  write: true
+  edit: true
+  glob: true
+  grep: true
+  list: true
+  webfetch: true
+
+# LSP server configurations
+lsp:
+  gopls:
+    command: ["gopls", "serve"]
+    extensions: [".go"]
+    env:
+      GOPATH: "/home/user/go"
+  
+  typescript:
+    command: ["typescript-language-server", "--stdio"]
+    extensions: [".ts", ".tsx", ".js", ".jsx"]
+  
+  pyright:
+    command: ["pyright-langserver", "--stdio"]
+    extensions: [".py"]
+
+# Model Context Protocol (MCP) servers
+mcp:
+  - name: filesystem
+    command: ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/path/to/allowed/dir"]
+    disabled: false
+  
+  - name: github
+    command: ["npx", "-y", "@modelcontextprotocol/server-github"]
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+    disabled: false

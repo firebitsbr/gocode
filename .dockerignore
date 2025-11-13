@@ -1,0 +1,54 @@
+# Binaries
+gocode
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test files
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Go workspace
+vendor/
+.env
+.envrc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Documentation (not needed in runtime)
+docs/
+*.md
+LICENSE
+
+# CI/CD
+.github/
+
+# Temp files
+tmp/
+temp/
+*.tmp
+
+# Config (use mounted volumes instead)
+.gocode/
+gocode.yaml

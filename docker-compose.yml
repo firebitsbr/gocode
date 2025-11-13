@@ -1,0 +1,100 @@
+services:
+  # gocode service - main application
+  gocode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gocode
+    volumes:
+      - ./:/workspace
+      - gocode-cache:/home/gocode/.gocode
+    environment:
+      # Cloud providers
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - TOGETHER_API_KEY=${TOGETHER_API_KEY}
+      - CEREBRAS_API_KEY=${CEREBRAS_API_KEY}
+      # Local model connection
+      - OLLAMA_HOST=http://ollama:11434
+    ports:
+      - "4096:4096"  # API server
+    networks:
+      - gocode-network
+    depends_on:
+      - ollama
+
+  # gocode-dev - development with live reload
+  gocode-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: gocode-dev
+    volumes:
+      - ./:/workspace
+      - go-mod-cache:/go/pkg/mod
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - TOGETHER_API_KEY=${TOGETHER_API_KEY}
+      - CEREBRAS_API_KEY=${CEREBRAS_API_KEY}
+      - OLLAMA_HOST=http://ollama:11434
+    ports:
+      - "4096:4096"  # API server
+      - "2345:2345"  # Delve debugger
+    networks:
+      - gocode-network
+    depends_on:
+      - ollama
+    command: go run ./cmd/gocode serve --port 4096
+
+  # Ollama - local LLM inference
+  ollama:
+    image: ollama/ollama:latest
+    container_name: gocode-ollama
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - gocode-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Test runner - runs unit tests
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: gocode-test
+    volumes:
+      - ./:/workspace
+      - go-mod-cache:/go/pkg/mod
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    networks:
+      - gocode-network
+    depends_on:
+      - ollama
+    command: go test -v -race -coverprofile=coverage.out ./...
+    profiles:
+      - test
+
+volumes:
+  gocode-cache:
+    driver: local
+  ollama-data:
+    driver: local
+  go-mod-cache:
+    driver: local
+
+networks:
+  gocode-network:
+    driver: bridge

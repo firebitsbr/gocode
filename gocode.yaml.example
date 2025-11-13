@@ -1,0 +1,196 @@
+# gocode Configuration Example
+# Save as: ~/.gocode/config.yaml or ./gocode.yaml (project-specific)
+
+llm:
+  default_provider: anthropic
+  default_model: claude-3-5-sonnet-20241022
+
+providers:
+  # === Built-in Cloud Providers ===
+  
+  anthropic:
+    api_key: ${ANTHROPIC_API_KEY}
+    enabled: true
+    default_model: claude-3-5-sonnet-20241022
+  
+  openai:
+    api_key: ${OPENAI_API_KEY}
+    enabled: true
+    default_model: gpt-4o
+  
+  gemini:
+    api_key: ${GOOGLE_API_KEY}
+    enabled: true
+    default_model: gemini-1.5-pro
+  
+  mistral:
+    api_key: ${MISTRAL_API_KEY}
+    enabled: false
+    default_model: mistral-large-latest
+  
+  cohere:
+    api_key: ${COHERE_API_KEY}
+    enabled: false
+    default_model: command-r-plus
+  
+  perplexity:
+    api_key: ${PERPLEXITY_API_KEY}
+    enabled: false
+    default_model: llama-3.1-sonar-large-128k-online
+  
+  deepseek:
+    api_key: ${DEEPSEEK_API_KEY}
+    enabled: false
+    default_model: deepseek-chat
+  
+  xai:
+    api_key: ${XAI_API_KEY}
+    enabled: false
+    default_model: grok-beta
+  
+  # === New Fast Inference Providers ===
+  
+  groq:
+    api_key: ${GROQ_API_KEY}
+    enabled: true
+    default_model: llama-3.3-70b-versatile
+    # Ultra-fast inference, great for development
+  
+  together:
+    api_key: ${TOGETHER_API_KEY}
+    enabled: true
+    default_model: meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo
+    # Best for open models
+  
+  cerebras:
+    api_key: ${CEREBRAS_API_KEY}
+    enabled: false
+    default_model: llama-3.3-70b
+    # Cerebras WSE hardware acceleration
+  
+  # === Local Models ===
+  
+  ollama:
+    base_url: http://localhost:11434/v1
+    enabled: true
+    default_model: llama3.2
+    # Free local inference with Ollama
+    # Install: curl -fsSL https://ollama.ai/install.sh | sh
+    # Start: ollama serve
+    # Pull models: ollama pull llama3.2
+  
+  lmstudio:
+    base_url: http://localhost:1234/v1
+    enabled: false
+    default_model: local-model
+    # Free local inference with LM Studio
+    # Download: https://lmstudio.ai/
+  
+  # === Custom OpenAI-Compatible Endpoints ===
+  
+  # Example: Custom local server
+  my-local-server:
+    base_url: http://192.168.1.100:8000/v1
+    api_key: optional-key
+    enabled: false
+    default_model: custom-model
+
+agents:
+  # Default agent for general coding tasks
+  coder:
+    description: "Code generation, refactoring, and debugging"
+    mode: primary
+    model: claude-3-5-sonnet-20241022
+    temperature: 0.7
+    top_p: 0.9
+    tools:
+      read: true
+      write: true
+      edit: true
+      bash: true
+      list: true
+      grep: true
+      glob: true
+    permissions:
+      edit: ask
+      bash:
+        "git *": allow
+        "npm *": allow
+        "go *": allow
+        "*": ask
+  
+  # Fast agent for quick tasks (using Groq)
+  fast:
+    description: "Quick responses for simple tasks"
+    mode: primary
+    model: llama-3.3-70b-versatile
+    temperature: 0.5
+    tools:
+      read: true
+      write: false
+      bash: false
+  
+  # Local agent for privacy-sensitive work
+  local:
+    description: "100% local inference with Ollama"
+    mode: primary
+    model: llama3.2
+    temperature: 0.7
+    tools:
+      read: true
+      write: true
+      edit: true
+      bash: true
+
+permissions:
+  edit: ask         # ask, allow, deny
+  webfetch: allow
+  doom_loop: ask    # Prevent infinite loops
+  external_directory: ask
+  bash:
+    "git *": allow
+    "ls *": allow
+    "cat *": allow
+    "grep *": allow
+    "go *": allow
+    "npm *": allow
+    "python *": allow
+    "*": ask
+
+tools:
+  read: true
+  write: true
+  edit: true
+  bash: true
+  list: true
+  grep: true
+  glob: true
+
+# LSP server configuration (optional)
+lsp:
+  gopls:
+    command: ["gopls", "serve"]
+    extensions: [".go"]
+    disabled: false
+  
+  typescript-language-server:
+    command: ["typescript-language-server", "--stdio"]
+    extensions: [".ts", ".tsx", ".js", ".jsx"]
+    disabled: false
+  
+  pylsp:
+    command: ["pylsp"]
+    extensions: [".py"]
+    disabled: false
+
+# MCP server configuration (optional)
+mcp:
+  - name: filesystem
+    command: ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/home/user/projects"]
+    disabled: false
+  
+  - name: github
+    command: ["npx", "-y", "@modelcontextprotocol/server-github"]
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+    disabled: true
