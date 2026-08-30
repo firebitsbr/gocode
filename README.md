@@ -1,3 +1,5 @@
+
+
 # GoCode
 
 An AI coding agent built for the terminal - A Go implementation inspired by OpenCode.
@@ -174,7 +176,7 @@ gocode serve --port 4096
 
 ## Configuration
 
-GoCode looks for configuration in `.gocode/` directory in your project root or in `~/.config/gocode/`.
+GoCode looks for configuration in `.gocode/` directory in your project root or in `~/.config/gocode/` or `~/.gocode/`.
 
 ### Example Configuration
 
